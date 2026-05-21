@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+@plugin "daisyui";
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #eef2f7;
+  --border: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --accent: #1e3a8a;
+  --accent-soft: #dbeafe;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1220;
+  --surface: #0f172a;
+  --surface-muted: #111c33;
+  --border: #233253;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --accent: #60a5fa;
+  --accent-soft: #1e293b;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+}
+
+body {
+  font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.section-shell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.subtle-panel {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
