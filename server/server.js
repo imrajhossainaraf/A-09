@@ -7,6 +7,7 @@ import cors from "cors";
 import helmet from "helmet";
 import jwt from "jsonwebtoken";
 import cookieParser from "cookie-parser";
+import { OAuth2Client } from "google-auth-library";
 
 dotenv.config({});
 const app = express();
@@ -43,6 +44,7 @@ const petSchema = new mongoose.Schema(
     breed: { type: String, required: true },
     age: { type: Number, required: true },
     gender: { type: String, required: true },
+    color: { type: String, required: true },
     imageURL: { type: String, required: true },
     healthStatus: { type: String, required: true },
     vaccinationStatus: { type: String, required: true },
@@ -50,6 +52,8 @@ const petSchema = new mongoose.Schema(
     adoptionFee: { type: Number, required: true },
     description: { type: String, required: true },
     ownerEmail: { type: String, required: true },
+    ownerPhone: { type: String, required: true },
+    ownerAddress: { type: String, required: true },
     status: { type: String, default: "Available" },
   },
   { timestamps: true }
@@ -176,6 +180,62 @@ app.post("/api/auth/logout", (req, res) => {
       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
   });
   res.status(200).json({ message: "Logged out" });
+});
+
+app.post("/api/auth/google", async (req, res) => {
+  try {
+    const { token } = req.body;
+    
+    if (!token) {
+      return res.status(400).json({ message: "No token provided" });
+    }
+
+    const client = new OAuth2Client(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
+    
+    const ticket = await client.verifyIdToken({
+      idToken: token,
+      audience: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+    const { email, name, picture } = payload;
+
+    // Check if user exists
+    let user = await User.findOne({ email });
+
+    if (!user) {
+      // Create new user from Google data
+      const googleUser = new User({
+        name: name || email.split("@")[0],
+        email,
+        photoURL: picture || "",
+        password: await bcrypt.hash(Math.random().toString(36), 10), // Random password for OAuth users
+      });
+      user = await googleUser.save();
+    }
+
+    // Generate JWT token
+    const jwtToken = jwt.sign(
+      { id: user._id, email: user.email, name: user.name, photoURL: user.photoURL },
+      process.env.SESSION_SECRET || "fallback_secret",
+      { expiresIn: "1d" }
+    );
+
+    res.cookie("token", jwtToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+      maxAge: 24 * 60 * 60 * 1000,
+    });
+
+    res.status(200).json({
+      confirmation: true,
+      user: { id: user._id, email: user.email, name: user.name, photoURL: user.photoURL },
+    });
+  } catch (error) {
+    console.error("Google auth error:", error);
+    res.status(500).json({ message: "Google authentication failed", error: error.message });
+  }
 });
 
 app.get("/api/auth/check", verifyToken, (req, res) => {

@@ -2,44 +2,116 @@
 @import "@heroui/styles";
 @plugin "daisyui";
 
+@source "../../node_modules/@heroui/react/dist/**/*.{js,ts,jsx,tsx}";
+
 :root {
-  --bg: #f8fafc;
+  --bg: #fff7fb;
   --surface: #ffffff;
-  --surface-muted: #eef2f7;
-  --border: #cbd5e1;
+  --surface-muted: #f5f3ff;
+  --border: #e5e7eb;
   --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --accent: #1e3a8a;
-  --accent-soft: #dbeafe;
+  --text-secondary: #475569;
+  --accent: #f97316;
+  --accent-soft: #fed7aa;
+  --brand-pink: #fb7185;
+  --brand-blue: #60a5fa;
+  --brand-yellow: #facc15;
 }
 
 [data-theme="dark"] {
-  --bg: #0b1220;
+  --bg: #061323;
   --surface: #0f172a;
   --surface-muted: #111c33;
-  --border: #233253;
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --accent: #60a5fa;
-  --accent-soft: #1e293b;
+  --border: #1f2937;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --accent: #f59e0b;
+  --accent-soft: #3730a3;
+  --brand-pink: #ec4899;
+  --brand-blue: #60a5fa;
+  --brand-yellow: #fbbf24;
 }
 
-html,
+html {
+  scroll-behavior: smooth;
+  min-height: 100%;
+  background: radial-gradient(circle at top left, rgba(251, 207, 232, 0.22), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(147, 197, 253, 0.18), transparent 22%);
+}
+
 body {
-  background: var(--bg);
+  background: linear-gradient(135deg, #fff0f6 0%, #eff6ff 42%, #fffbeb 100%);
   color: var(--text-primary);
+  font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-body {
-  font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+::selection {
+  background: rgba(251, 146, 255, 0.35);
+  color: #111827;
 }
 
 .section-shell {
   background: var(--surface);
   border: 1px solid var(--border);
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.06);
 }
 
 .subtle-panel {
   background: var(--surface-muted);
   border: 1px solid var(--border);
+}
+
+.glow-badge {
+  background: linear-gradient(135deg, rgba(251, 207, 232, 0.95), rgba(99, 102, 241, 0.12));
+  box-shadow: 0 24px 80px rgba(99, 102, 241, 0.12);
+}
+
+.hero-blob {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(90px);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.hero-blob--pink {
+  background: #fb7185;
+  width: 420px;
+  height: 420px;
+  left: -140px;
+  top: -140px;
+}
+
+.hero-blob--blue {
+  background: #60a5fa;
+  width: 360px;
+  height: 360px;
+  right: -120px;
+  top: 20px;
+}
+
+.hero-blob--yellow {
+  background: #facc15;
+  width: 260px;
+  height: 260px;
+  left: 20%;
+  bottom: -100px;
+}
+
+.paw-dots {
+  background-image: radial-gradient(circle, rgba(251, 146, 255, 0.15) 0%, transparent 40%);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
+}
+
+.animate-float {
+  animation: float 8s ease-in-out infinite;
+}
+
+.friendly-badge {
+  background: linear-gradient(135deg, #fbcfe8, #bfdbfe);
+  color: #1e293b;
 }
